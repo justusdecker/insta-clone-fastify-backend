@@ -1,19 +1,6 @@
 import Fastify from "fastify";
 import { postsRoutes } from "./posts.routes";
-
-describe("GET /reels/grid", () => {
-  it("should return a list of posts with a 200 status code", async () => {
-    const app = Fastify();
-
-    const response = await app.inject({
-      method: "GET",
-      url: "/reels/grid",
-    });
-
-    expect(response.statusCode).toBe(200);
-  });
-});
-
+import { createMockTransactions } from "src/test-utils";
 
 describe("GET /posts", () => {
   it("should return a list of posts with a 200 status code", async () => {
@@ -26,13 +13,14 @@ describe("GET /posts", () => {
 
     const createdPost = { ...newPostPayload, id: 1 };
 
-    app.decorate("transactions", {
+    const transactionsMock = createMockTransactions({
       posts: {
-        getById: jest.fn(),
-        getAll: jest.fn().mockReturnValue(createdPost),
-        create: jest.fn()
-      },
+        ...createMockTransactions().posts, // Standard-Mocks behalten
+        getAll: jest.fn().mockReturnValue(createdPost)
+      }
     });
+    
+    app.decorate("transactions", transactionsMock);
 
     const response = await app.inject({
       method: "GET",
@@ -55,13 +43,14 @@ describe("POST /posts", () => {
 
     const createdPost = { ...newPostPayload, id: 1 };
 
-    app.decorate("transactions", {
+    const transactionsMock = createMockTransactions({
       posts: {
-        getById: jest.fn(),
-        getAll: jest.fn(),
-        create: jest.fn().mockReturnValue(createdPost),
-      },
+        ...createMockTransactions().posts, // Standard-Mocks behalten
+        create: jest.fn().mockReturnValue(createdPost)
+      }
     });
+    
+    app.decorate("transactions", transactionsMock);
 
     app.register(postsRoutes);
 

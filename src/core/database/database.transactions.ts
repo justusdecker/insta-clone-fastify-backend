@@ -10,6 +10,11 @@ const createTransactionHelpers = (db: Database) => {
     createPost: db.prepare(
       "INSERT INTO posts (img_url, caption) VALUES (@img_url, @caption) RETURNING *",
     ),
+    getAllReels: db.prepare("SELECT * FROM reels"),
+    getReelById: db.prepare("SELECT * FROM reels WHERE id = ?"),
+    createReel: db.prepare(
+      "INSERT INTO reels (video_url, caption) VALUES (@video_url, @caption) RETURNING *",
+    )
   };
 
   const posts = {
@@ -24,8 +29,20 @@ const createTransactionHelpers = (db: Database) => {
     },
   };
 
+  const reels = {
+    getById: (id: number) => {
+      return statements.getReelById.get(id);
+    },
+    getAll: () => {
+      return statements.getAllReels.all();
+    },
+    create: (data: CreatePostDto) => {
+      return statements.createReel.get(data);
+    },
+  };
+
   return {
-    posts,
+    posts, reels
   };
 };
 

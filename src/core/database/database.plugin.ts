@@ -26,6 +26,14 @@ async function databasePluginHelper(fastify: FastifyInstance) {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 `);
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS reels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    video_url TEXT NOT NULL,
+    caption TEXT,
+    views NUMERIC DEFAULT 0
+  );
+`);
 
   const transactions = createTransactionHelpers(db);
 
