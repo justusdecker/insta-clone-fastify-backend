@@ -1,6 +1,35 @@
 import Fastify from "fastify";
 import { postsRoutes } from "./posts.routes";
 
+describe("GET /posts", () => {
+  it("should return a list of posts with a 200 status code", async () => {
+    const app = Fastify();
+    await app.register(postsRoutes);
+    const newPostPayload = {
+      img_url: "http://example.com/new-image.jpg",
+      caption: "A brand new post from our test!",
+    };
+
+    const createdPost = { ...newPostPayload, id: 1 };
+
+    app.decorate("transactions", {
+      posts: {
+        getById: jest.fn(),
+        getAll: jest.fn().mockReturnValue(createdPost),
+        create: jest.fn()
+      },
+    });
+
+    const response = await app.inject({
+      method: "GET",
+      url: "/posts",
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.payload)).toEqual(createdPost);
+  });
+});
+
 describe("POST /posts", () => {
   it("should create a new post and return it with a 201 status code", async () => {
     const app = Fastify();
