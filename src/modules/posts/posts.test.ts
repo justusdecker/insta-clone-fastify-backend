@@ -1,6 +1,20 @@
 import Fastify from "fastify";
 import { postsRoutes } from "./posts.routes";
 
+describe("GET /reels/grid", () => {
+  it("should return a list of posts with a 200 status code", async () => {
+    const app = Fastify();
+
+    const response = await app.inject({
+      method: "GET",
+      url: "/reels/grid",
+    });
+
+    expect(response.statusCode).toBe(200);
+  });
+});
+
+
 describe("GET /posts", () => {
   it("should return a list of posts with a 200 status code", async () => {
     const app = Fastify();
